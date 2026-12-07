@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitPulse - Фитнес и Похудение</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        },
+                        accent: {
+                            cyan: '#06b6d4',
+                            purple: '#a855f7',
+                            orange: '#f97316',
+                            rose: '#f43f5e'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Water Glass Animation */
+        .water-wave {
+            transition: height 0.5s ease-in-out;
+        }
+
+        /* Pulse glow animation for active elements */
+        .glow-emerald {
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+        .glow-purple {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- TOP NAVIGATION -->
+    <header class="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-500 to-accent-cyan flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-brand-500/20">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-brand-500 bg-clip-text text-transparent">FitPulse</span>
+                        <span class="text-xs block text-slate-400 -mt-1 font-medium">Фитнес & Здоровье</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav Tabs -->
+                <nav class="hidden md:flex space-x-1 lg:space-x-2">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 text-brand-500 bg-slate-800/80">
+                        <i class="fa-solid fa-chart-pie mr-2"></i>Дашборд
+                    </button>
+                    <button onclick="switchTab('calculator')" id="nav-calculator" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all duration-200">
+                        <i class="fa-solid fa-calculator mr-2"></i>Калькулятор ИМТ/КБЖУ
+                    </button>
+                    <button onclick="switchTab('workouts')" id="nav-workouts" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all duration-200">
+                        <i class="fa-solid fa-dumbbell mr-2"></i>Тренировки & Таймер
+                    </button>
+                    <button onclick="switchTab('recipes')" id="nav-recipes" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all duration-200">
+                        <i class="fa-solid fa-utensils mr-2"></i>Рецепты
+                    </button>
+                </nav>
+
+                <!-- Quick Action Button -->
+                <div class="hidden sm:flex items-center space-x-3">
+                    <button onclick="openAddMealModal()" class="bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm transition-all shadow-md shadow-brand-500/20 active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Добавить блюдо
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================== 1. DASHBOARD TAB ==================== -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- Top Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Calories Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-slate-400 text-sm font-medium">Калории (Съедено)</span>
+                        <div class="w-9 h-9 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center">
+                            <i class="fa-solid fa-fire"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <div class="text-2xl sm:text-3xl font-extrabold" id="dash-cal-consumed">0 <span class="text-sm font-normal text-slate-400">ккал</span></div>
+                        <div class="text-xs text-slate-400">из <span id="dash-cal-target">2000</span> ккал</div>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+                        <div id="dash-cal-bar" class="bg-gradient-to-r from-orange-500 to-amber-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Water Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-slate-400 text-sm font-medium">Водный баланс</span>
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                            <i class="fa-solid fa-droplet"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <div class="text-2xl sm:text-3xl font-extrabold" id="dash-water-amount">0 <span class="text-sm font-normal text-slate-400">мл</span></div>
+                        <div class="text-xs text-slate-400">Цель: <span id="dash-water-target">2500</span> мл</div>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+                        <div id="dash-water-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Steps Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-slate-400 text-sm font-medium">Шаги за день</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                            <i class="fa-solid fa-shoe-prints"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <div class="text-2xl sm:text-3xl font-extrabold" id="dash-steps">0</div>
+                        <button onclick="addStepsPrompt()" class="text-xs text-brand-500 hover:underline"><i class="fa-solid fa-pen"></i> изм.</button>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+                        <div id="dash-steps-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Burned Calories -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-slate-400 text-sm font-medium">Сожжено (Спорт)</span>
+                        <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <div class="text-2xl sm:text-3xl font-extrabold" id="dash-burned">0 <span class="text-sm font-normal text-slate-400">ккал</span></div>
+                        <button onclick="addBurnedCaloriesPrompt()" class="text-xs text-purple-400 hover:underline"><i class="fa-solid fa-plus"></i> доб.</button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3">Чистый дефицит: <span id="dash-net-deficit" class="text-slate-300 font-medium">0</span> ккал</p>
+                </div>
+            </div>
+
+            <!-- Macros & Water Tracker Middle Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left 2 Cols: Nutrition Macros & Meal List -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Macros Breakdown Card -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-brand-500"></i> Макронутриенты (БЖУ)
+                            </h3>
+                            <button onclick="openAddMealModal()" class="text-xs text-brand-500 hover:text-brand-400 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Приём пищи
+                            </button>
+                        </div>
+
+                        <!-- Progress bars for Proteins, Fats, Carbs -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                            <!-- Protein -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-cyan-400">Белки</span>
+                                    <span id="macro-p-text" class="text-slate-300">0 / 120г</span>
+                                </div>
+                                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                                    <div id="macro-p-bar" class="bg-cyan-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Fats -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-amber-400">Жиры</span>
+                                    <span id="macro-f-text" class="text-slate-300">0 / 60г</span>
+                                </div>
+                                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                                    <div id="macro-f-bar" class="bg-amber-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Carbs -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-purple-400">Углеводы</span>
+                                    <span id="macro-c-text" class="text-slate-300">0 / 220г</span>
+                                </div>
+                                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                                    <div id="macro-c-bar" class="bg-purple-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Meals Log List -->
+                        <h4 class="text-sm font-semibold text-slate-400 mb-3">Дневник питания за сегодня</h4>
+                        <div id="meals-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                            <div class="text-center py-6 text-slate-500 text-sm">
+                                Приёмы пищи ещё не добавлены. Нажмите «Добавить блюдо».
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Col: Water Interactive Tracker -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-glass-water text-cyan-400"></i> Контроль воды
+                            </h3>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 font-semibold" id="water-percent">0%</span>
+                        </div>
+
+                        <!-- Visual Interactive Glass -->
+                        <div class="flex justify-center my-6">
+                            <div class="relative w-28 h-40 border-4 border-slate-700 border-t-0 rounded-b-3xl bg-slate-950/50 overflow-hidden flex flex-col justify-end shadow-inner">
+                                <div id="water-visual-fill" class="bg-gradient-to-t from-cyan-600 via-cyan-400 to-sky-300 w-full water-wave transition-all duration-500" style="height: 0%;"></div>
+                                <div class="absolute inset-0 flex items-center justify-center text-slate-100 font-bold text-lg drop-shadow-md">
+                                    <span id="water-glass-text">0 мл</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="addWater(250)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-medium py-2.5 px-3 rounded-xl transition text-sm flex items-center justify-center gap-2 active:scale-95">
+                                <i class="fa-solid fa-plus text-xs"></i> 250 мл
+                            </button>
+                            <button onclick="addWater(500)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-medium py-2.5 px-3 rounded-xl transition text-sm flex items-center justify-center gap-2 active:scale-95">
+                                <i class="fa-solid fa-plus text-xs"></i> 500 мл
+                            </button>
+                        </div>
+                        <button onclick="resetWater()" class="w-full text-xs text-slate-500 hover:text-slate-400 py-1 transition text-center">
+                            Сбросить дневную норму воды
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. CALCULATOR TAB ==================== -->
+        <section id="tab-calculator" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <div class="max-w-3xl mx-auto">
+                    <h2 class="text-2xl font-bold mb-2 text-center text-white">Калькулятор ИМТ, BMR и нормы КБЖУ</h2>
+                    <p class="text-slate-400 text-center text-sm mb-8">Узнайте ваш индекс массы тела, базовый метаболизм и персональную норму калорий для вашей цели.</p>
+
+                    <form id="calc-form" class="grid grid-cols-1 md:grid-cols-2 gap-6" onsubmit="event.preventDefault(); calculateMetrics();">
+                        <!-- Gender -->
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Пол</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button type="button" onclick="setGender('male')" id="gender-male" class="gender-btn py-3 border border-brand-500 bg-brand-500/10 text-brand-400 rounded-xl font-semibold flex items-center justify-center gap-2 transition">
+                                    <i class="fa-solid fa-mars text-lg"></i> Мужской
+                                </button>
+                                <button type="button" onclick="setGender('female')" id="gender-female" class="gender-btn py-3 border border-slate-700 bg-slate-950 text-slate-400 rounded-xl font-semibold flex items-center justify-center gap-2 transition">
+                                    <i class="fa-solid fa-venus text-lg"></i> Женский
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Age -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Возраст (лет)</label>
+                            <input type="number" id="calc-age" value="25" min="12" max="99" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-500 transition">
+                        </div>
+
+                        <!-- Height -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Рост (см)</label>
+                            <input type="number" id="calc-height" value="175" min="100" max="230" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-500 transition">
+                        </div>
+
+                        <!-- Weight -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Текущий вес (кг)</label>
+                            <input type="number" id="calc-weight" value="75" min="30" max="250" step="0.1" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-500 transition">
+                        </div>
+
+                        <!-- Activity Level -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Уровень активности</label>
+                            <select id="calc-activity" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-500 transition">
+                                <option value="1.2">Сидячий образ жизни</option>
+                                <option value="1.375" selected>Умеренные тренировки (1-3 раза в неделю)</option>
+                                <option value="1.55">Средняя активность (3-5 раз в неделю)</option>
+                                <option value="1.725">Высокая активность (6-7 раз в неделю)</option>
+                                <option value="1.9">Экстремальный спорт / Физическая работа</option>
+                            </select>
+                        </div>
+
+                        <!-- Goal -->
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Главная цель</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="border border-slate-800 bg-slate-950 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:border-slate-700">
+                                    <input type="radio" name="calc-goal" value="loss" checked class="text-brand-500 focus:ring-brand-500">
+                                    <div>
+                                        <div class="font-semibold text-sm">Сброс веса</div>
+                                        <div class="text-xs text-slate-400">Дефицит ~15-20%</div>
+                                    </div>
+                                </label>
+                                <label class="border border-slate-800 bg-slate-950 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:border-slate-700">
+                                    <input type="radio" name="calc-goal" value="maintain" class="text-brand-500 focus:ring-brand-500">
+                                    <div>
+                                        <div class="font-semibold text-sm">Поддержание</div>
+                                        <div class="text-xs text-slate-400">Сохранить баланс</div>
+                                    </div>
+                                </label>
+                                <label class="border border-slate-800 bg-slate-950 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:border-slate-700">
+                                    <input type="radio" name="calc-goal" value="gain" class="text-brand-500 focus:ring-brand-500">
+                                    <div>
+                                        <div class="font-semibold text-sm">Набор массы</div>
+                                        <div class="text-xs text-slate-400">Профицит ~10-15%</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-span-1 md:col-span-2 mt-2">
+                            <button type="submit" class="w-full bg-gradient-to-r from-brand-500 to-accent-cyan hover:from-brand-600 hover:to-accent-cyan/90 text-slate-950 font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-500/20 active:scale-[0.99]">
+                                Рассчитать показатели
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- CALCULATOR RESULTS SECTION -->
+                    <div id="calc-results" class="mt-8 border-t border-slate-800 pt-8 space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- BMI Card -->
+                            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center">
+                                <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Индекс Массы Тела (ИМТ)</span>
+                                <div id="res-bmi" class="text-3xl font-extrabold text-brand-500 my-2">24.5</div>
+                                <span id="res-bmi-status" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400">Норма</span>
+                            </div>
+
+                            <!-- BMR Card -->
+                            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center">
+                                <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Базовый Метаболизм (BMR)</span>
+                                <div id="res-bmr" class="text-3xl font-extrabold text-accent-cyan my-2">1720</div>
+                                <span class="text-xs text-slate-400">ккал/день (покой)</span>
+                            </div>
+
+                            <!-- Target Calories Card -->
+                            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center">
+                                <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Рекомендуемая норма</span>
+                                <div id="res-target-cal" class="text-3xl font-extrabold text-amber-400 my-2">2050</div>
+                                <span class="text-xs text-slate-400">ккал/день для цели</span>
+                            </div>
+                        </div>
+
+                        <!-- Macro Target Breakdown -->
+                        <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                            <h4 class="text-sm font-semibold text-slate-300 mb-4 text-center">Рекомендуемое суточное БЖУ</h4>
+                            <div class="grid grid-cols-3 gap-4 text-center">
+                                <div>
+                                    <span class="text-xs text-slate-400">Белки</span>
+                                    <div id="res-protein" class="text-xl font-bold text-cyan-400 mt-1">125г</div>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-400">Жиры</span>
+                                    <div id="res-fats" class="text-xl font-bold text-amber-400 mt-1">65г</div>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-400">Углеводы</span>
+                                    <div id="res-carbs" class="text-xl font-bold text-purple-400 mt-1">240г</div>
+                                </div>
+                            </div>
+                            <button onclick="applyCalculatedGoals()" class="w-full mt-5 bg-slate-800 hover:bg-slate-700 text-brand-400 border border-brand-500/30 font-semibold py-2.5 rounded-xl text-sm transition">
+                                <i class="fa-solid fa-check mr-2"></i> Применить эти цели к Дашборду
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. WORKOUTS & TIMER TAB ==================== -->
+        <section id="tab-workouts" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Pre-built Workout Programs (2 cols) -->
+                <div class="lg:col-span-2 space-y-4">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-fire-flame-curved text-brand-500"></i> Программы тренировок
+                    </h2>
+
+                    <!-- Program 1: Home Beginner -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-semibold">Новичок</span>
+                                <h3 class="text-lg font-bold text-white mt-1">Домашний фитнес (Без инвентаря)</h3>
+                            </div>
+                            <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i> 25 мин • ~180 ккал</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4">Комплексная разминка и проработка всех основных групп мышц собственного веса.</p>
+                        <div class="space-y-2 text-xs text-slate-300 mb-4">
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>1. Приседания</span>
+                                <span class="text-slate-400">3 подхода x 15 раз</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>2. Отжимания (с колен или классика)</span>
+                                <span class="text-slate-400">3 подхода x 10 раз</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>3. Ягодичный мостик</span>
+                                <span class="text-slate-400">3 подхода x 20 раз</span>
+                            </div>
+                            <div class="flex justify-between pb-1">
+                                <span>4. Планка</span>
+                                <span class="text-slate-400">3 подхода x 40 сек</span>
+                            </div>
+                        </div>
+                        <button onclick="logWorkout('Домашний фитнес', 180)" class="w-full bg-slate-800 hover:bg-brand-500 hover:text-slate-950 text-brand-400 font-semibold py-2 rounded-xl text-xs transition">
+                            Завершить тренировку (+180 ккал)
+                        </button>
+                    </div>
+
+                    <!-- Program 2: HIIT Fat Burn -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-md bg-orange-500/10 text-orange-400 text-xs font-semibold">Жиросжигание</span>
+                                <h3 class="text-lg font-bold text-white mt-1">HIIT Кардио интенсив</h3>
+                            </div>
+                            <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i> 20 мин • ~280 ккал</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4">Высокоинтенсивный интервальный тренинг для максимального сжигания калорий.</p>
+                        <div class="space-y-2 text-xs text-slate-300 mb-4">
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>1. Джампинг Джек (Jumping Jacks)</span>
+                                <span class="text-slate-400">45 сек работа / 15 сек отдых</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>2. Бёрпи (Burpees)</span>
+                                <span class="text-slate-400">45 сек работа / 15 сек отдых</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>3. Бег на месте с высоким подъемом колена</span>
+                                <span class="text-slate-400">45 сек работа / 15 сек отдых</span>
+                            </div>
+                            <div class="flex justify-between pb-1">
+                                <span>4. Скалолаз (Mountain Climbers)</span>
+                                <span class="text-slate-400">45 сек работа / 15 сек отдых</span>
+                            </div>
+                        </div>
+                        <button onclick="logWorkout('HIIT Кардио', 280)" class="w-full bg-slate-800 hover:bg-orange-500 hover:text-slate-950 text-orange-400 font-semibold py-2 rounded-xl text-xs transition">
+                            Завершить тренировку (+280 ккал)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Col: Interactive Interval Timer -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-stopwatch text-accent-cyan"></i> Интервальный Таймер
+                        </h2>
+
+                        <!-- Mode display -->
+                        <div class="text-center my-4">
+                            <span id="timer-status" class="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                ГОТОВНОСТЬ
+                            </span>
+                        </div>
+
+                        <!-- Big Timer Circle -->
+                        <div class="relative w-48 h-48 mx-auto flex items-center justify-center my-6">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="96" cy="96" r="88" stroke="currentColor" stroke-width="12" class="text-slate-800" fill="transparent" />
+                                <circle id="timer-progress-circle" cx="96" cy="96" r="88" stroke="currentColor" stroke-width="12" class="text-brand-500 transition-all duration-300" fill="transparent" stroke-dasharray="552" stroke-dashoffset="0" stroke-linecap="round" />
+                            </svg>
+                            <div class="absolute text-center">
+                                <span id="timer-display" class="text-4xl font-extrabold tracking-tight font-mono">00:30</span>
+                                <span id="timer-round" class="block text-xs text-slate-400 mt-1">Раунд 1 из 8</span>
+                            </div>
+                        </div>
+
+                        <!-- Interval Inputs -->
+                        <div class="grid grid-cols-2 gap-3 mb-6">
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <label class="text-[10px] text-slate-400 uppercase font-semibold block">Работа (сек)</label>
+                                <input type="number" id="timer-work-input" value="30" min="5" max="300" class="w-full bg-transparent text-center font-bold text-white text-lg focus:outline-none">
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <label class="text-[10px] text-slate-400 uppercase font-semibold block">Отдых (сек)</label>
+                                <input type="number" id="timer-rest-input" value="10" min="5" max="300" class="w-full bg-transparent text-center font-bold text-white text-lg focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timer Controls -->
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="timer-start-btn" onclick="toggleTimer()" class="bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> Старт
+                            </button>
+                            <button onclick="resetTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i> Сброс
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. RECIPES TAB ==================== -->
+        <section id="tab-recipes" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-utensils text-amber-400"></i> Полезные рецепты
+                    </h2>
+                    <p class="text-xs text-slate-400">Сбалансированные блюда с высоким содержанием белка для снижения веса.</p>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterRecipes('all', this)" class="recipe-filter active px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950">Все</button>
+                    <button onclick="filterRecipes('breakfast', this)" class="recipe-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Завтраки</button>
+                    <button onclick="filterRecipes('lunch', this)" class="recipe-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Обеды/Ужины</button>
+                    <button onclick="filterRecipes('snack', this)" class="recipe-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Перекусы</button>
+                </div>
+            </div>
+
+            <!-- Recipes Grid -->
+            <div id="recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ADD MEAL MODAL -->
+    <div id="add-meal-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 relative shadow-2xl">
+            <button onclick="closeAddMealModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-bowl-food text-brand-500"></i> Добавить приём пищи
+            </h3>
+
+            <form onsubmit="event.preventDefault(); submitMealForm();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Название блюда</label>
+                    <input type="text" id="meal-name-input" placeholder="Напр. Овсянка с ягодами" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Калории (ккал)</label>
+                        <input type="number" id="meal-cal-input" placeholder="350" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Белки (г)</label>
+                        <input type="number" id="meal-p-input" placeholder="15" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Жиры (г)</label>
+                        <input type="number" id="meal-f-input" placeholder="8" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Углеводы (г)</label>
+                        <input type="number" id="meal-c-input" placeholder="45" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold py-2.5 rounded-xl transition">
+                        Сохранить в дневник
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // APP STATE
+        const state = {
+            gender: 'male',
+            user: {
+                calTarget: 2000,
+                waterTarget: 2500,
+                proteinTarget: 120,
+                fatTarget: 60,
+                carbTarget: 220
+            },
+            today: {
+                consumedCal: 0,
+                burnedCal: 0,
+                protein: 0,
+                fat: 0,
+                carbs: 0,
+                water: 0,
+                steps: 4200,
+                meals: []
+            }
+        };
+
+        // RECIPES DATA
+        const recipesData = [
+            {
+                id: 1,
+                title: 'Овсяноблин с сыром и авокадо',
+                category: 'breakfast',
+                cal: 380,
+                p: 22,
+                f: 16,
+                c: 35,
+                time: '12 мин',
+                img: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 2,
+                title: 'Куриное филе на гриле с киноа',
+                category: 'lunch',
+                cal: 450,
+                p: 42,
+                f: 10,
+                c: 48,
+                time: '25 мин',
+                img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 3,
+                title: 'Творожно-протеиновый парфе',
+                category: 'snack',
+                cal: 210,
+                p: 25,
+                f: 3,
+                c: 18,
+                time: '5 мин',
+                img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 4,
+                title: 'Запечённый лосось с брокколи',
+                category: 'lunch',
+                cal: 520,
+                p: 38,
+                f: 24,
+                c: 12,
+                time: '20 мин',
+                img: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 5,
+                title: 'Омлет с шпинатом и томатами',
+                category: 'breakfast',
+                cal: 290,
+                p: 20,
+                f: 18,
+                c: 6,
+                time: '10 мин',
+                img: 'https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 6,
+                title: 'Сырники в духовке без сахара',
+                category: 'breakfast',
+                cal: 310,
+                p: 28,
+                f: 8,
+                c: 30,
+                time: '20 мин',
+                img: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 7,
+                title: 'Шакшука с цельнозерновым тостом',
+                category: 'breakfast',
+                cal: 340,
+                p: 19,
+                f: 14,
+                c: 32,
+                time: '15 мин',
+                img: 'https://images.unsplash.com/photo-1590412200988-a436970781fa?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 8,
+                title: 'Боул с тунцом, эдамаме и рисом',
+                category: 'lunch',
+                cal: 470,
+                p: 36,
+                f: 11,
+                c: 54,
+                time: '15 мин',
+                img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 9,
+                title: 'Индейка тушёная с гречкой и грибами',
+                category: 'lunch',
+                cal: 430,
+                p: 39,
+                f: 9,
+                c: 46,
+                time: '30 мин',
+                img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 10,
+                title: 'Треска на пару с овощным рагу',
+                category: 'lunch',
+                cal: 320,
+                p: 35,
+                f: 6,
+                c: 24,
+                time: '25 мин',
+                img: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 11,
+                title: 'Чиа-пудинг на миндальном молоке',
+                category: 'snack',
+                cal: 230,
+                p: 9,
+                f: 12,
+                c: 21,
+                time: '5 мин',
+                img: 'https://images.unsplash.com/photo-1541658016709-82535e94bc69?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 12,
+                title: 'Хлебцы с хумусом и огурцом',
+                category: 'snack',
+                cal: 185,
+                p: 8,
+                f: 7,
+                c: 22,
+                time: '3 мин',
+                img: 'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=400&q=80'
+            }
+        ];
+
+        // INITIALIZE APP
+        window.onload = function() {
+            renderDashboard();
+            renderRecipes('all');
+            calculateMetrics(); // Initial calc for demo values
+        };
+
+        // NAVIGATION SWITCHER
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('text-brand-500', 'bg-slate-800/80');
+                el.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.add('text-brand-500', 'bg-slate-800/80');
+                activeNav.classList.remove('text-slate-400');
+            }
+        }
+
+        // RENDER DASHBOARD
+        function renderDashboard() {
+            // Calories
+            document.getElementById('dash-cal-consumed').innerText = state.today.consumedCal;
+            document.getElementById('dash-cal-target').innerText = state.user.calTarget;
+            const calPercent = Math.min(100, Math.round((state.today.consumedCal / state.user.calTarget) * 100));
+            document.getElementById('dash-cal-bar').style.width = `${calPercent}%`;
+
+            // Water
+            document.getElementById('dash-water-amount').innerText = state.today.water;
+            document.getElementById('dash-water-target').innerText = state.user.waterTarget;
+            const waterPercent = Math.min(100, Math.round((state.today.water / state.user.waterTarget) * 100));
+            document.getElementById('dash-water-bar').style.width = `${waterPercent}%`;
+            document.getElementById('water-visual-fill').style.height = `${waterPercent}%`;
+            document.getElementById('water-glass-text').innerText = `${state.today.water} мл`;
+            document.getElementById('water-percent').innerText = `${waterPercent}%`;
+
+            // Steps
+            document.getElementById('dash-steps').innerText = state.today.steps.toLocaleString();
+            const stepsPercent = Math.min(100, Math.round((state.today.steps / 10000) * 100));
+            document.getElementById('dash-steps-bar').style.width = `${stepsPercent}%`;
+
+            // Burned
+            document.getElementById('dash-burned').innerText = state.today.burnedCal;
+            document.getElementById('dash-net-deficit').innerText = state.today.consumedCal - state.today.burnedCal;
+
+            // Macros Bars
+            document.getElementById('macro-p-text').innerText = `${state.today.protein} / ${state.user.proteinTarget}г`;
+            document.getElementById('macro-p-bar').style.width = `${Math.min(100, (state.today.protein / state.user.proteinTarget) * 100)}%`;
+
+            document.getElementById('macro-f-text').innerText = `${state.today.fat} / ${state.user.fatTarget}г`;
+            document.getElementById('macro-f-bar').style.width = `${Math.min(100, (state.today.fat / state.user.fatTarget) * 100)}%`;
+
+            document.getElementById('macro-c-text').innerText = `${state.today.carbs} / ${state.user.carbTarget}г`;
+            document.getElementById('macro-c-bar').style.width = `${Math.min(100, (state.today.carbs / state.user.carbTarget) * 100)}%`;
+
+            // Meals List
+            const listEl = document.getElementById('meals-list');
+            if (state.today.meals.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-slate-500 text-sm">Приёмы пищи ещё не добавлены. Нажмите «Добавить блюдо».</div>`;
+            } else {
+                listEl.innerHTML = state.today.meals.map((m, idx) => `
+                    <div class="flex items-center justify-between p-3 bg-slate-950 rounded-xl border border-slate-800/80 text-xs">
+                        <div>
+                            <div class="font-semibold text-slate-200">${m.name}</div>
+                            <div class="text-slate-400 font-mono mt-0.5">${m.cal} ккал • Б:${m.p}г Ж:${m.f}г У:${m.c}г</div>
+                        </div>
+                        <button onclick="removeMeal(${idx})" class="text-slate-500 hover:text-rose-400 p-1">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // WATER ACTIONS
+        function addWater(amount) {
+            state.today.water += amount;
+            renderDashboard();
+        }
+        function resetWater() {
+            state.today.water = 0;
+            renderDashboard();
+        }
+
+        // STEPS & BURNED PROMPTS
+        function addStepsPrompt() {
+            const val = prompt("Введите количество пройденных шагов:", state.today.steps);
+            if (val !== null && !isNaN(val)) {
+                state.today.steps = parseInt(val, 10);
+                renderDashboard();
+            }
+        }
+        function addBurnedCaloriesPrompt() {
+            const val = prompt("Сожжено калорий на тренировке:", "200");
+            if (val !== null && !isNaN(val)) {
+                state.today.burnedCal += parseInt(val, 10);
+                renderDashboard();
+            }
+        }
+
+        // MEAL MODAL & LOGIC
+        function openAddMealModal() {
+            document.getElementById('add-meal-modal').classList.remove('hidden');
+        }
+        function closeAddMealModal() {
+            document.getElementById('add-meal-modal').classList.add('hidden');
+        }
+        function submitMealForm() {
+            const name = document.getElementById('meal-name-input').value;
+            const cal = parseInt(document.getElementById('meal-cal-input').value, 10) || 0;
+            const p = parseInt(document.getElementById('meal-p-input').value, 10) || 0;
+            const f = parseInt(document.getElementById('meal-f-input').value, 10) || 0;
+            const c = parseInt(document.getElementById('meal-c-input').value, 10) || 0;
+
+            state.today.meals.push({ name, cal, p, f, c });
+            state.today.consumedCal += cal;
+            state.today.protein += p;
+            state.today.fat += f;
+            state.today.carbs += c;
+
+            // Reset inputs & close
+            document.getElementById('meal-name-input').value = '';
+            document.getElementById('meal-cal-input').value = '';
+            document.getElementById('meal-p-input').value = '';
+            document.getElementById('meal-f-input').value = '';
+            document.getElementById('meal-c-input').value = '';
+
+            closeAddMealModal();
+            renderDashboard();
+        }
+        function removeMeal(index) {
+            const m = state.today.meals[index];
+            state.today.consumedCal -= m.cal;
+            state.today.protein -= m.p;
+            state.today.fat -= m.f;
+            state.today.carbs -= m.c;
+            state.today.meals.splice(index, 1);
+            renderDashboard();
+        }
+
+        // CALCULATOR LOGIC
+        function setGender(g) {
+            state.gender = g;
+            const maleBtn = document.getElementById('gender-male');
+            const femaleBtn = document.getElementById('gender-female');
+            if (g === 'male') {
+                maleBtn.className = "gender-btn py-3 border border-brand-500 bg-brand-500/10 text-brand-400 rounded-xl font-semibold flex items-center justify-center gap-2 transition";
+                femaleBtn.className = "gender-btn py-3 border border-slate-700 bg-slate-950 text-slate-400 rounded-xl font-semibold flex items-center justify-center gap-2 transition";
+            } else {
+                femaleBtn.className = "gender-btn py-3 border border-brand-500 bg-brand-500/10 text-brand-400 rounded-xl font-semibold flex items-center justify-center gap-2 transition";
+                maleBtn.className = "gender-btn py-3 border border-slate-700 bg-slate-950 text-slate-400 rounded-xl font-semibold flex items-center justify-center gap-2 transition";
+            }
+        }
+
+        function calculateMetrics() {
+            const age = parseInt(document.getElementById('calc-age').value, 10);
+            const height = parseInt(document.getElementById('calc-height').value, 10);
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            const activity = parseFloat(document.getElementById('calc-activity').value);
+            const goal = document.querySelector('input[name="calc-goal"]:checked').value;
+
+            // 1. BMI Calculation
+            const heightM = height / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+            document.getElementById('res-bmi').innerText = bmi;
+
+            let bmiStatus = 'Норма';
+            let bmiClass = 'bg-emerald-500/10 text-emerald-400';
+            if (bmi < 18.5) { bmiStatus = 'Дефицит веса'; bmiClass = 'bg-amber-500/10 text-amber-400'; }
+            else if (bmi >= 25 && bmi < 29.9) { bmiStatus = 'Избыточный вес'; bmiClass = 'bg-amber-500/10 text-amber-400'; }
+            else if (bmi >= 30) { bmiStatus = 'Ожирение'; bmiClass = 'bg-rose-500/10 text-rose-400'; }
+
+            const bmiStatusEl = document.getElementById('res-bmi-status');
+            bmiStatusEl.innerText = bmiStatus;
+            bmiStatusEl.className = `inline-block px-3 py-1 rounded-full text-xs font-semibold ${bmiClass}`;
+
+            // 2. BMR (Mifflin-St Jeor Formula)
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+            bmr = state.gender === 'male' ? bmr + 5 : bmr - 161;
+            document.getElementById('res-bmr').innerText = Math.round(bmr);
+
+            // 3. TDEE & Target Calories
+            const tdee = bmr * activity;
+            let targetCal = tdee;
+            if (goal === 'loss') targetCal = tdee * 0.82; // 18% deficit
+            else if (goal === 'gain') targetCal = tdee * 1.12; // 12% surplus
+
+            const finalCal = Math.round(targetCal);
+            document.getElementById('res-target-cal').innerText = finalCal;
+
+            // 4. Macros Calculation
+            let protein = Math.round((finalCal * 0.3) / 4); // 30% protein
+            let fat = Math.round((finalCal * 0.25) / 9);     // 25% fat
+            let carbs = Math.round((finalCal * 0.45) / 4);   // 45% carbs
+
+            document.getElementById('res-protein').innerText = `${protein}г`;
+            document.getElementById('res-fats').innerText = `${fat}г`;
+            document.getElementById('res-carbs').innerText = `${carbs}г`;
+
+            // Save calculated values to temp reference
+            state.calcResult = { finalCal, protein, fat, carbs };
+        }
+
+        function applyCalculatedGoals() {
+            if (state.calcResult) {
+                state.user.calTarget = state.calcResult.finalCal;
+                state.user.proteinTarget = state.calcResult.protein;
+                state.user.fatTarget = state.calcResult.fat;
+                state.user.carbTarget = state.calcResult.carbs;
+                renderDashboard();
+                switchTab('dashboard');
+            }
+        }
+
+        // WORKOUT LOGGING
+        function logWorkout(title, calBurned) {
+            state.today.burnedCal += calBurned;
+            renderDashboard();
+            alert(`Отличная работа! Тренировка «${title}» записана (+${calBurned} ккал).`);
+        }
+
+        // INTERVAL TIMER LOGIC
+        let timerInterval = null;
+        let timerRunning = false;
+        let timerMode = 'work'; // 'work' or 'rest'
+        let currentRound = 1;
+        const totalRounds = 8;
+        let timeLeft = 30;
+
+        function toggleTimer() {
+            if (timerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            timerRunning = true;
+            document.getElementById('timer-start-btn').innerHTML = `<i class="fa-solid fa-pause"></i> Пауза`;
+            
+            const workSec = parseInt(document.getElementById('timer-work-input').value, 10);
+            const restSec = parseInt(document.getElementById('timer-rest-input').value, 10);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI(workSec, restSec);
+
+                if (timeLeft <= 0) {
+                    playBeep();
+                    if (timerMode === 'work') {
+                        timerMode = 'rest';
+                        timeLeft = restSec;
+                    } else {
+                        timerMode = 'work';
+                        currentRound++;
+                        if (currentRound > totalRounds) {
+                            resetTimer();
+                            alert("Отличная работа! Интервальная тренировка завершена!");
+                            return;
+                        }
+                        timeLeft = workSec;
+                    }
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('timer-start-btn').innerHTML = `<i class="fa-solid fa-play"></i> Старт`;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerMode = 'work';
+            currentRound = 1;
+            timeLeft = parseInt(document.getElementById('timer-work-input').value, 10);
+            updateTimerUI(timeLeft, 10);
+        }
+
+        function updateTimerUI(workSec, restSec) {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timer-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('timer-round').innerText = `Раунд ${currentRound} из ${totalRounds}`;
+
+            const statusEl = document.getElementById('timer-status');
+            const circle = document.getElementById('timer-progress-circle');
+            const totalDuration = timerMode === 'work' ? workSec : restSec;
+            const progress = (timeLeft / totalDuration) * 552;
+
+            circle.style.strokeDashoffset = 552 - progress;
+
+            if (timerMode === 'work') {
+                statusEl.innerText = "РАБОТА!";
+                statusEl.className = "px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-brand-500/20 text-brand-400 border border-brand-500/30";
+                circle.style.stroke = "#22c55e";
+            } else {
+                statusEl.innerText = "ОТДЫХ";
+                statusEl.className = "px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-cyan-500/20 text-cyan-400 border border-cyan-500/30";
+                circle.style.stroke = "#06b6d4";
+            }
+        }
+
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.value = 800;
+                osc.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.15);
+            } catch(e) {}
+        }
+
+        // RECIPES RENDER & FILTER
+        function renderRecipes(category) {
+            const grid = document.getElementById('recipes-grid');
+            const filtered = category === 'all' ? recipesData : recipesData.filter(r => r.category === category);
+
+            grid.innerHTML = filtered.map(r => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-slate-700 transition flex flex-col justify-between">
+                    <div>
+                        <div class="h-40 overflow-hidden relative">
+                            <img src="${r.img}" alt="${r.title}" class="w-full h-full object-cover">
+                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold text-slate-300">
+                                <i class="fa-regular fa-clock mr-1"></i>${r.time}
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="font-bold text-slate-100 text-base mb-2">${r.title}</h3>
+                            <div class="flex items-center gap-3 text-xs text-slate-400 mb-4">
+                                <span class="text-orange-400 font-semibold">${r.cal} ккал</span>
+                                <span>•</span>
+                                <span>Белок: ${r.p}г</span>
+                                <span>•</span>
+                                <span>Жиры: ${r.f}г</span>
+                                <span>•</span>
+                                <span>Угл: ${r.c}г</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <button onclick="addRecipeToMeals('${r.title}', ${r.cal}, ${r.p}, ${r.f}, ${r.c})" class="w-full bg-slate-800 hover:bg-slate-700 text-brand-400 font-semibold py-2 rounded-xl text-xs transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Добавить в дневник
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterRecipes(cat, btnElement) {
+            document.querySelectorAll('.recipe-filter').forEach(btn => {
+                btn.className = "recipe-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
+            });
+            btnElement.className = "recipe-filter active px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950";
+            renderRecipes(cat);
+        }
+
+        function addRecipeToMeals(name, cal, p, f, c) {
+            state.today.meals.push({ name, cal, p, f, c });
+            state.today.consumedCal += cal;
+            state.today.protein += p;
+            state.today.fat += f;
+            state.today.carbs += c;
+            renderDashboard();
+            alert(`Рецепт «${name}» успешно добавлен в ваш дневник!`);
+        }
+    </script>
+</body>
+</html>
